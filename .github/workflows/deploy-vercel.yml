@@ -50,10 +50,16 @@ jobs:
 
       - name: Pull Vercel environment
         run: |
-          bunx vercel pull --yes \
-            --environment=${{ inputs.environment }} \
-            --git-branch=${{ github.ref_name }} \
-            --token="$VERCEL_TOKEN"
+          if [[ "${{ inputs.environment }}" == "production" ]]; then
+            bunx vercel pull --yes \
+              --environment=production \
+              --token="$VERCEL_TOKEN"
+          else
+            bunx vercel pull --yes \
+              --environment=preview \
+              --git-branch=${{ github.ref_name }} \
+              --token="$VERCEL_TOKEN"
+          fi
 
       - name: Build
         run: |
