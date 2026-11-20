@@ -48,6 +48,11 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
       - name: Pull Vercel environment
         run: |
           if [[ "${{ inputs.environment }}" == "production" ]]; then
