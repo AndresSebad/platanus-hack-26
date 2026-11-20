@@ -1,0 +1,122 @@
+# platanus-hack-26
+
+Monorepo de un frontend SPA (React + Vite + TypeScript) y un backend FastAPI,
+desplegables juntos en Vercel Services o por separado en GCP.
+
+## Stack
+
+| Parte | Tecnología |
+|---|---|
+| `frontend/spa` | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router 8, Bun |
+| `backend/orchestrator` | FastAPI, Pydantic, Granian, uv, Python 3.13 |
+| Deploy | Vercel Services · Terraform (Cloud Run + App Engine) |
+
+## Estructura
+
+```
+.
+├── frontend/spa/               # SPA (Vite)
+├── backend/orchestrator/       # API (FastAPI)
+│   └── app/
+│       ├── api/                # routers
+│       ├── core/               # config, logger, domain errors
+│       ├── clients/            # clientes HTTP
+│       ├── dependencies/       # dependencias FastAPI
+│       ├── repositories/       # acceso a datos (stub)
+│       ├── schemas/            # modelos Pydantic
+│       ├── services/           # lógica de negocio
+│       ├── tests/              # tests
+│       └── utils/
+├── deployment/gcp/terraform/   # Cloud Run + App Engine
+├── vercel.json                 # Vercel Services (spa + orchestrator)
+├── Makefile
+└── platanus-hack-26.code-workspace
+```
+
+## Requisitos
+
+- [Bun](https://bun.sh/) ≥ 1.4
+- [uv](https://docs.astral.sh/uv/) ≥ 0.7
+- Python 3.13 (lo gestiona uv)
+- Opcional: Terraform ≥ 1.5, Vercel CLI
+
+## Setup
+
+```bash
+make install
+
+# El backend exige todas las variables de entorno
+cp backend/orchestrator/.env.example backend/orchestrator/.env
+```
+
+## Desarrollo
+
+```bash
+make dev                                                  # spa + orchestrator
+# o por separado:
+cd frontend/spa && bun run dev                            # http://localhost:5173
+cd backend/orchestrator && uv run poe dev                 # http://localhost:8080
+```
+
+- Frontend: http://localhost:5173
+- API: http://localhost:8080/api/health
+- El frontend llama al backend con rutas relativas (`/api/...`); Vite las proxya a `:8080`.
+
+## Comandos (`make help`)
+
+| Comando | Descripción |
+|---|---|
+| `make install` | Instala dependencias de spa y orchestrator |
+| `make dev` | Levanta ambos en paralelo |
+| `make test` | Tests del backend |
+| `make lint` | Ruff |
+| `make fmt` | Ruff format |
+| `make reqs` | Regenera `requirements.txt` para Vercel |
+| `make vercel-dev` | `vercel dev` |
+| `make deploy` | `vercel --prod` |
+
+## Variables de entorno
+
+El backend no tiene defaults: todas son requeridas (`APP_ENV`, `APP_HOST`,
+`APP_PORT`, `HTTP_TIMEOUT`). Ver `backend/orchestrator/.env.example`.
+
+## Deploy en Vercel
+
+`vercel.json` declara dos services y el ruteo:
+
+- `/api/*` → `orchestrator` (FastAPI)
+- `/*` → `spa` (React)
+
+```bash
+vercel link        # Root Directory = raíz del repo
+make reqs          # mantiene requirements.txt al día
+make deploy
+```
+
+## Deploy en GCP
+
+```bash
+cd deployment/gcp/terraform
+terraform init
+terraform plan
+terraform apply
+```
+
+Provisiona Cloud Run (mínimos: 128Mi, 0–1 instancias) y App Engine Standard
+(F1, 0–1 idle instances). Requiere `gcloud` autenticado por el `data external`
+que resuelve la imagen a digest.
+
+## Tests y calidad
+
+```bash
+make test   # pytest
+make lint   # ruff
+```
+
+## VS Code
+
+Abrir el workspace con `spa` y `orchestrator` como raíces:
+
+```bash
+code platanus-hack-26.code-workspace
+```
