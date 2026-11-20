@@ -2,6 +2,15 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## API
+
+El frontend debe llamar al backend con rutas relativas (`fetch("/api/...")`).
+
+- En desarrollo, `vite.config.ts` proxya `/api` a `http://localhost:8080`.
+- En Vercel, el rewrite de `vercel.json` enruta `/api/*` al servicio `orchestrator`.
+
+Así funciona igual en local y en producción, sin CORS ni URLs absolutas.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

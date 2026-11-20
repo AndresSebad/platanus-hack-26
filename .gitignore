@@ -87,6 +87,19 @@ build/
 # uv NO se ignora: uv.lock debe versionarse
 # .python-version tampoco se ignora (fija la versión del equipo)
 
+# ---------- Terraform ----------
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
 # ---------- Misc ----------
 .cache/
 tmp/
