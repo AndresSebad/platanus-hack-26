@@ -93,6 +93,26 @@ El backend no tiene defaults: todas son requeridas (`APP_ENV`, `APP_HOST`,
 - `/api/*` → `orchestrator` (FastAPI)
 - `/*` → `spa` (React)
 
+El deploy se puede lanzar manualmente vía el workflow
+`.github/workflows/deploy-vercel.yml` (Actions → Deploy Vercel → Run workflow) o por CLI:
+
+| Rama origen | `environment` | Despliega |
+|---|---|---|
+| `dev` | `preview` | `dev` |
+| `main` | `production` | `main` |
+
+Cualquier otra combinación falla en el paso de validación.
+
+```bash
+# preview desde dev
+gh workflow run deploy-vercel.yml --ref dev -f environment=preview
+
+# production desde main
+gh workflow run deploy-vercel.yml --ref main -f environment=production
+```
+
+O por CLI de Vercel:
+
 ```bash
 vercel link        # Root Directory = raíz del repo
 make reqs          # mantiene requirements.txt al día
