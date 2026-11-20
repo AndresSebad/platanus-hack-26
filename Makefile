@@ -10,6 +10,13 @@ install: ## Instalar dependencias del spa y del orchestrator
 	cd frontend/spa && bun install
 	cd backend/orchestrator && uv sync
 
+dev: ## Correr spa + orchestrator en paralelo
+	@echo "Levantando spa (:5173) y orchestrator (:8080)... Ctrl+C para detener."
+	@trap 'kill 0' INT TERM EXIT; \
+		(cd frontend/spa && bun run dev) & \
+		(cd backend/orchestrator && uv run poe dev) & \
+		wait
+
 test: ## Tests del orchestrator
 	cd backend/orchestrator && uv run poe test
 
