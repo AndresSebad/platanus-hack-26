@@ -11,6 +11,15 @@ El frontend debe llamar al backend con rutas relativas (`fetch("/api/...")`).
 
 Así funciona igual en local y en producción, sin CORS ni URLs absolutas.
 
+## Estado
+
+- **TanStack Query** → estado del servidor (datos de `/api`, cache, loading, errores).
+  Ver `src/lib/queryClient.ts` y `src/hooks/useHealth.ts`.
+- **Zustand** → estado del cliente (UI, preferencias, filtros).
+  Ver `src/stores/useAppStore.ts`.
+
+No dupliques datos del servidor dentro de Zustand: esos van en el cache de Query.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

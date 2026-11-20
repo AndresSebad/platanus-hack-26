@@ -7,7 +7,7 @@ desplegables juntos en Vercel Services o por separado en GCP.
 
 | Parte | Tecnología |
 |---|---|
-| `frontend/spa` | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router 8, Bun |
+| `frontend/spa` | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router 8, Zustand, TanStack Query, Bun |
 | `backend/orchestrator` | FastAPI, Pydantic, Granian, uv, Python 3.13 |
 | Deploy | Vercel Services · Terraform (Cloud Run + App Engine) |
 
@@ -16,6 +16,12 @@ desplegables juntos en Vercel Services o por separado en GCP.
 ```
 .
 ├── frontend/spa/               # SPA (Vite)
+│   └── src/
+│       ├── hooks/              # queries (TanStack Query)
+│       ├── lib/                # api + query client
+│       ├── pages/
+│       ├── stores/             # Zustand
+│       └── types/
 ├── backend/orchestrator/       # API (FastAPI)
 │   └── app/
 │       ├── api/                # routers
