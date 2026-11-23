@@ -39,11 +39,6 @@ export type Frame = { index: number; t: number; jpeg: Blob }
 
 export class UploadError extends Error {}
 
-/** ¿Es un enlace de una plataforma (YouTube, Instagram…) que no entrega el archivo de video? */
-export function isPlatformLink(url: string) {
-  return /youtu\.?be|instagram\.com|tiktok\.com|vimeo\.com|facebook\.com/i.test(url)
-}
-
 function loadVideo(src: string): Promise<HTMLVideoElement> {
   return new Promise((resolve, reject) => {
     const v = document.createElement('video')

@@ -5,7 +5,6 @@ import type { Race } from '../../trazada/types'
 import {
   MAX_SECONDS,
   UploadError,
-  isPlatformLink,
   probeVideo,
   processVideo,
   type Progress,
@@ -15,7 +14,7 @@ import { usePlayback } from '../../trazada/usePlayback'
 import { DEFAULT_DISTANCE, PRUEBAS, describeStart } from '../../trazada/pruebas'
 import { ApiError } from '../../lib/api'
 import { CameraView } from './CameraView'
-import { Button, Figure, TrackMark } from './ui'
+import { Figure, TrackMark } from './ui'
 
 type State =
   | { kind: 'idle' }
@@ -48,13 +47,12 @@ function progressPct(p: Progress) {
 }
 
 /**
- * Subir un video: arrastrar un archivo o pegar un enlace directo (.mp4).
+ * Subir un video: arrastrar un archivo o elegirlo desde el computador.
  * El navegador lo reproduce sin subirlo; solo los cuadros viajan al detector.
  */
 export function UploadPanel({ onReady }: Props) {
   const [state, setState] = useState<State>({ kind: 'idle' })
   const [dragging, setDragging] = useState(false)
-  const [link, setLink] = useState('')
   const [distance, setDistance] = useState(DEFAULT_DISTANCE)
   const [shot, setShot] = useState('0')
   // Seguimiento de los primeros lotes ya detectados: es lo que se ve mientras el resto se procesa.
@@ -64,7 +62,7 @@ export function UploadPanel({ onReady }: Props) {
 
   useEffect(() => () => abort.current?.abort(), [])
 
-  async function start(src: string, name: string, isLocal: boolean) {
+  async function start(src: string, name: string) {
     abort.current?.abort()
     const ctrl = new AbortController()
     abort.current = ctrl
@@ -104,13 +102,11 @@ export function UploadPanel({ onReady }: Props) {
       )
     } catch (e) {
       if (ctrl.signal.aborted) return
-      if (isLocal) URL.revokeObjectURL(src)
+      URL.revokeObjectURL(src)
       const message =
         e instanceof UploadError || e instanceof ApiError
           ? e.message
-          : isLocal
-            ? 'No pudimos leer ese archivo. Prueba con un .mp4 o .mov.'
-            : 'No pudimos abrir ese enlace. Descarga el video y arrástralo aquí.'
+          : 'No pudimos leer ese archivo. Prueba con un .mp4 o .mov.'
       setState({ kind: 'error', message })
     }
   }
@@ -121,21 +117,7 @@ export function UploadPanel({ onReady }: Props) {
       setState({ kind: 'error', message: 'Ese archivo no es un video. Prueba con un .mp4 o .mov.' })
       return
     }
-    start(URL.createObjectURL(file), file.name, true)
-  }
-
-  function onLink(e: React.FormEvent) {
-    e.preventDefault()
-    const url = link.trim()
-    if (!url) return
-    if (isPlatformLink(url)) {
-      setState({
-        kind: 'error',
-        message: 'Los enlaces de YouTube, Instagram y similares no entregan el archivo. Descárgalo y arrástralo aquí.',
-      })
-      return
-    }
-    start(url, url.split('/').pop() || 'Video del enlace', false)
+    start(URL.createObjectURL(file), file.name)
   }
 
   if (state.kind === 'processing' || state.kind === 'checking') {
@@ -244,33 +226,6 @@ export function UploadPanel({ onReady }: Props) {
         className="hidden"
         onChange={(e) => onFile(e.target.files?.[0])}
       />
-
-      {/* 2. Enlace: primero el campo, después su regla */}
-      <form onSubmit={onLink} className="mt-6 flex flex-col gap-2 md:max-w-2xl">
-        <label htmlFor="video-link" className="text-sm font-semibold">
-          O usa un enlace
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="video-link"
-            name="video-link"
-            type="url"
-            autoComplete="url"
-            spellCheck={false}
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-            placeholder="https://…/carrera.mp4"
-            aria-describedby="video-link-help"
-            className="min-h-11 min-w-0 flex-1 rounded-inner border border-line bg-surface px-3 text-base placeholder:text-other focus-visible:border-accent focus-visible:outline-2"
-          />
-          <Button type="submit" variant="primary">
-            Analizar
-          </Button>
-        </div>
-        <p id="video-link-help" className="label text-muted">
-          Enlace directo al archivo .mp4 · YouTube e Instagram no sirven
-        </p>
-      </form>
 
       {state.kind === 'error' && (
         <p role="alert" className="mt-4 rounded-inner bg-band px-3 py-2 text-sm text-fg">
