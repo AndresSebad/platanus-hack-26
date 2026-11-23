@@ -190,6 +190,38 @@ export function visibleAt(frames: RaceFrame[], fi: number, hold = 0.5): (RunnerS
   return [...out.values()]
 }
 
+/**
+ * Atletas en el instante t, interpolados entre el cuadro vigente y el siguiente.
+ *
+ * La medición viene a 10 cuadros por segundo y el escenario 3D dibuja a 60: sin interpolar,
+ * los corredores avanzarían a saltos. Es la ÚNICA función que mira un cuadro al futuro, y
+ * solo para suavizar entre dos posiciones ya medidas; no inventa nada más allá del último.
+ * En un corte de plano no se interpola: ahí la posición sí da un salto real.
+ */
+export function athletesAt(race: Race, t: number): AthleteSample[] {
+  const i = frameAt(race.frames, t)
+  const here = race.frames[i]?.athletes
+  if (!here) return []
+  const next = race.frames[i + 1]
+  if (!next?.athletes || next.cut) return here
+
+  const span = next.t - race.frames[i].t
+  if (span <= 0) return here
+  const k = Math.min(1, Math.max(0, (t - race.frames[i].t) / span))
+  const after = new Map(next.athletes.map((a) => [a.id, a]))
+
+  return here.map((a) => {
+    const b = after.get(a.id)
+    if (!b) return a
+    // `s` da la vuelta en la meta (0 ↔ 400): se toma el camino corto entre los dos valores.
+    let s = b.s
+    if (s - a.s > LAP / 2) s -= LAP
+    else if (a.s - s > LAP / 2) s += LAP
+    const mix = (from: number, to: number) => from + (to - from) * k
+    return { ...a, s: mix(a.s, s), d: mix(a.d, b.d), x: mix(a.x, b.x), v: mix(a.v, b.v) }
+  })
+}
+
 /** El cuadro vigente en el tiempo t: el último con t <= ahora (nunca miramos al futuro). */
 export function frameAt(frames: RaceFrame[], t: number): number {
   let lo = 0

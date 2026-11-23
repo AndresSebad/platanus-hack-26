@@ -54,6 +54,19 @@
   --color-trackline: #ffffff;
   --color-grass: #f5f5f7;
 
+  /* Estadio 3D: la única superficie figurativa del producto (es un escenario, no un gráfico).
+     Por eso tiene su propia paleta: aquí el color describe materiales, no datos. */
+  --color-stadium-sky-top: #4f8fd6;
+  --color-stadium-sky-bottom: #ffd9b0;
+  --color-stadium-ground: #6f8a5a;
+  --color-stadium-field: #4e8d55;
+  --color-stadium-track-a: #b8452c;
+  --color-stadium-track-b: #c75a3f;
+  --color-stadium-apron: #8f8f96;
+  --color-stadium-stand: #d2d2d8;
+  --color-stadium-wall: #a8a8af;
+  --color-stadium-steel: #9aa0a8;
+
   /* Tipografía: la de sistema de Apple (Inter si no está) + Geist Mono para rótulos y medidas */
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -147,6 +160,18 @@
   --color-lane-8: #2a2a2d;
   --color-trackline: #48484c; /* más clara que los carriles, sin brillar */
   --color-grass: #111113;
+  /* Estadio 3D de noche: focos encendidos, cielo apagado. Los materiales bajan de luz,
+     no de color: la pista sigue siendo roja y el césped verde, como en una nocturna. */
+  --color-stadium-sky-top: #090b1a;
+  --color-stadium-sky-bottom: #2b2340;
+  --color-stadium-ground: #1c2418;
+  --color-stadium-field: #1e4427;
+  --color-stadium-track-a: #6d2718;
+  --color-stadium-track-b: #7d3523;
+  --color-stadium-apron: #35353a;
+  --color-stadium-stand: #3f3f47;
+  --color-stadium-wall: #2e2e34;
+  --color-stadium-steel: #4a4e55;
   --glass-bg: rgb(28 28 30 / 0.72);
   --sky: radial-gradient(120% 90% at 50% 115%, #ff5b14 0%, #b8461e 20%, #4a2638 44%, #1b1a33 70%, #08080f 100%);
   --grain-opacity: 0.25;

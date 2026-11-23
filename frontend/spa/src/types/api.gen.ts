@@ -281,6 +281,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/coach/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan
+         * @description Accionables por atleta: qué corregir, con la cifra medida que lo sostiene.
+         */
+        post: operations["plan_api_coach_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/coach/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chat
+         * @description Una pregunta sobre la carrera, respondida solo con lo que se midió.
+         */
+        post: operations["chat_api_coach_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -622,6 +662,124 @@ export interface components {
              * @description Por frame: ¿calcular apariencia y curvatura? Sin él, todos
              */
             want_desc?: boolean[] | null;
+        };
+        /** CoachAction */
+        CoachAction: {
+            /**
+             * Title
+             * @description La acción, en imperativo y en una línea: «Entrar a la cuerda antes de la curva 1»
+             */
+            title: string;
+            /**
+             * Detail
+             * @description Por qué, apoyado en la cifra medida
+             */
+            detail: string;
+            /**
+             * Evidence
+             * @description La cifra que respalda la acción, tal cual aparece en los HECHOS
+             */
+            evidence?: string | null;
+            /**
+             * Urgency
+             * @description Cuánto pesa esta acción frente a las demás
+             * @default media
+             * @enum {string}
+             */
+            urgency: "alta" | "media" | "baja";
+        };
+        /** CoachAthlete */
+        CoachAthlete: {
+            /**
+             * Id
+             * @description Atleta (el mismo id de /api/athletes/)
+             */
+            id: number;
+            /**
+             * Headline
+             * @description Diagnóstico del atleta en una frase
+             */
+            headline: string;
+            /** Actions */
+            actions: components["schemas"]["CoachAction"][];
+        };
+        /** CoachChatRequest */
+        CoachChatRequest: {
+            tracks: components["schemas"]["TrackingResult"];
+            zones?: components["schemas"]["ZonesResult"] | null;
+            athletes?: components["schemas"]["AthletesResult"] | null;
+            tactics?: components["schemas"]["TacticsResult"] | null;
+            /** Question */
+            question: string;
+            /** History */
+            history?: components["schemas"]["CoachTurn"][];
+            /** Focus Id */
+            focus_id?: number | null;
+        };
+        /** CoachChatResponse */
+        CoachChatResponse: {
+            /** Answer */
+            answer: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "llm" | "template";
+            /** Disclaimer */
+            disclaimer: string;
+        };
+        /** CoachPlanRequest */
+        CoachPlanRequest: {
+            /** @description Salida de /api/tracking/track */
+            tracks: components["schemas"]["TrackingResult"];
+            /** @description Salida de /api/zones/ */
+            zones?: components["schemas"]["ZonesResult"] | null;
+            /** @description Salida de /api/athletes/ (sin ella no hay accionables) */
+            athletes?: components["schemas"]["AthletesResult"] | null;
+            /** @description Salida de /api/tactics/ (opcional: enriquece las acciones) */
+            tactics?: components["schemas"]["TacticsResult"] | null;
+            /**
+             * Focus Id
+             * @description Si viene, solo se detalla ese atleta
+             */
+            focus_id?: number | null;
+            /**
+             * Max Athletes
+             * @description Cuántos atletas se detallan si no hay focus_id
+             * @default 4
+             */
+            max_athletes: number;
+        };
+        /** CoachPlanResponse */
+        CoachPlanResponse: {
+            /**
+             * Source
+             * @description De dónde salieron las acciones
+             * @enum {string}
+             */
+            source: "llm" | "template";
+            /**
+             * Cached
+             * @default false
+             */
+            cached: boolean;
+            /**
+             * Disclaimer
+             * @description Qué no mide el sistema; se muestra al pie
+             */
+            disclaimer: string;
+            /** Athletes */
+            athletes: components["schemas"]["CoachAthlete"][];
+        };
+        /** CoachTurn */
+        CoachTurn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Text */
+            text: string;
         };
         /** DetectResponse */
         DetectResponse: {
@@ -1690,6 +1848,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TacticsResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_api_coach_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachPlanResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chat_api_coach_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachChatResponse"];
                 };
             };
             /** @description Validation Error */
