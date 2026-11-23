@@ -38,16 +38,24 @@ En una carrera de 400 m el cronómetro da un tiempo, pero no cuenta **cómo se c
 | 🎯 **Seguimiento** | Detecta a cada atleta en el video y le asigna un id estable durante toda la carrera. |
 | 🗺️ **Vista cenital** | Ubica a cada corredor en una pista de 400 m vista desde arriba, con sus ocho carriles. |
 | 📷 **Zona de cámara** | Indica qué tramo de la pista enfoca la cámara en cada cuadro. |
+| 🏟️ **Visualizador 3D** | Levanta la misma pista de 400 m en three.js y persigue al atleta elegido con su posición medida, como en una transmisión. |
+| 🧭 **Accionables** | Convierte la medición en qué corregir por atleta —línea, curva, ritmo— y deja repreguntar por chat. Toda cifra se valida contra lo medido. |
 | 🎙️ **Relato con voz** | Narra la carrera por tramos. El guion no puede inventar: toda cifra se verifica contra los datos medidos antes de sintetizar el audio. |
 
 ## Así se ve
 
 <div align="center">
-  <img src="./docs/assets/screens/seguimiento.jpg" alt="TRAZADA: video con cada corredor detectado, su id y la lista de atletas" width="880" />
-  <p><sub>Seguimiento: cada corredor con su id estable, en pantalla y en la lista de atletas.</sub></p>
+  <img src="./docs/assets/screens/resumen-camara.png" alt="TRAZADA: video con cada corredor detectado, la capa del detector y la lista de atletas por puesto" width="880" />
+  <p><sub>Resumen: cada corredor con su id estable sobre el video y la lista de atletas por puesto.</sub></p>
   <br />
-  <img src="./docs/assets/screens/analisis.png" alt="TRAZADA: relato de la carrera, pista de 400 m y ficha del corredor" width="880" />
-  <p><sub>Relato de la carrera, ubicación sobre la pista de 400 m y ficha del corredor.</sub></p>
+  <img src="./docs/assets/screens/resumen-pista.png" alt="TRAZADA: pronóstico del final, pista de 400 m y ficha del corredor" width="880" />
+  <p><sub>Resumen: pronóstico del final, ubicación sobre la pista de 400 m y ficha del atleta.</sub></p>
+  <br />
+  <img src="./docs/assets/screens/visualizador-3d.png" alt="TRAZADA: la carrera dentro del estadio en 3D, con cámara persecución y marcador del atleta elegido" width="880" />
+  <p><sub>Visualizador 3D: la pista en three.js, cámara persecución detrás del atleta elegido y marcador en vivo.</sub></p>
+  <br />
+  <img src="./docs/assets/screens/accionables.png" alt="TRAZADA: accionables por atleta, con la acción, su prioridad y la cifra que la respalda" width="880" />
+  <p><sub>Accionables: qué corregir en cada atleta, con la cifra medida que lo respalda y prioridad.</sub></p>
 </div>
 
 ## Cómo funciona
@@ -254,6 +262,8 @@ POST /api/zones/           ─► zona Z1..Z6 que enfoca la cámara en cada cuad
 POST /api/athletes/features ─► (mismos cuadros + ids de /track) medición por cuadro: Δs y d
 POST /api/athletes/         ─► posición y velocidad de cada atleta (grupo + relativo al grupo)
 POST /api/tactics/          ─► pronóstico del final y mejores momentos para adelantar (extra, después)
+POST /api/coach/plan        ─► accionables por atleta, con la cifra medida que los respalda (extra, después)
+POST /api/coach/chat        ─► preguntas sobre la carrera, respondidas solo con lo medido (extra, después)
 ```
 
 Mientras los lotes se detectan, el front corre `/tracking/track` sobre los primeros lotes ya listos

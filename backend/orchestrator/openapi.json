@@ -633,6 +633,90 @@
           }
         }
       }
+    },
+    "/api/coach/plan": {
+      "post": {
+        "tags": [
+          "coach"
+        ],
+        "summary": "Plan",
+        "description": "Accionables por atleta: qu\u00e9 corregir, con la cifra medida que lo sostiene.",
+        "operationId": "plan_api_coach_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachPlanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coach/chat": {
+      "post": {
+        "tags": [
+          "coach"
+        ],
+        "summary": "Chat",
+        "description": "Una pregunta sobre la carrera, respondida solo con lo que se midi\u00f3.",
+        "operationId": "chat_api_coach_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1274,6 +1358,300 @@
           "t"
         ],
         "title": "Body_features_api_zones_features_post"
+      },
+      "CoachAction": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "La acci\u00f3n, en imperativo y en una l\u00ednea: \u00abEntrar a la cuerda antes de la curva 1\u00bb"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Por qu\u00e9, apoyado en la cifra medida"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "La cifra que respalda la acci\u00f3n, tal cual aparece en los HECHOS"
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "alta",
+              "media",
+              "baja"
+            ],
+            "title": "Urgency",
+            "description": "Cu\u00e1nto pesa esta acci\u00f3n frente a las dem\u00e1s",
+            "default": "media"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "detail"
+        ],
+        "title": "CoachAction"
+      },
+      "CoachAthlete": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Atleta (el mismo id de /api/athletes/)"
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline",
+            "description": "Diagn\u00f3stico del atleta en una frase"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/CoachAction"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "headline",
+          "actions"
+        ],
+        "title": "CoachAthlete"
+      },
+      "CoachChatRequest": {
+        "properties": {
+          "tracks": {
+            "$ref": "#/components/schemas/TrackingResult"
+          },
+          "zones": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZonesResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "athletes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AthletesResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tactics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TacticsResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 2,
+            "title": "Question"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/CoachTurn"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "History"
+          },
+          "focus_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tracks",
+          "question"
+        ],
+        "title": "CoachChatRequest"
+      },
+      "CoachChatResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "llm",
+              "template"
+            ],
+            "title": "Source"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "source",
+          "disclaimer"
+        ],
+        "title": "CoachChatResponse"
+      },
+      "CoachPlanRequest": {
+        "properties": {
+          "tracks": {
+            "$ref": "#/components/schemas/TrackingResult",
+            "description": "Salida de /api/tracking/track"
+          },
+          "zones": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZonesResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Salida de /api/zones/"
+          },
+          "athletes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AthletesResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Salida de /api/athletes/ (sin ella no hay accionables)"
+          },
+          "tactics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TacticsResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Salida de /api/tactics/ (opcional: enriquece las acciones)"
+          },
+          "focus_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Id",
+            "description": "Si viene, solo se detalla ese atleta"
+          },
+          "max_athletes": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Max Athletes",
+            "description": "Cu\u00e1ntos atletas se detallan si no hay focus_id",
+            "default": 4
+          }
+        },
+        "type": "object",
+        "required": [
+          "tracks"
+        ],
+        "title": "CoachPlanRequest"
+      },
+      "CoachPlanResponse": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "llm",
+              "template"
+            ],
+            "title": "Source",
+            "description": "De d\u00f3nde salieron las acciones"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached",
+            "default": false
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "description": "Qu\u00e9 no mide el sistema; se muestra al pie"
+          },
+          "athletes": {
+            "items": {
+              "$ref": "#/components/schemas/CoachAthlete"
+            },
+            "type": "array",
+            "title": "Athletes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "disclaimer",
+          "athletes"
+        ],
+        "title": "CoachPlanResponse"
+      },
+      "CoachTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "CoachTurn"
       },
       "DetectResponse": {
         "properties": {

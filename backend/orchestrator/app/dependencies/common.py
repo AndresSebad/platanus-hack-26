@@ -11,6 +11,7 @@ from app.core.config import Settings, settings
 from app.core.domain_errors import AuthenticationError
 from app.cv.detector import RoboflowDetector
 from app.services.athletes_service import AthletesService
+from app.services.coach_service import CoachService
 from app.services.narration_service import NarrationService
 from app.services.tactics_service import TacticsService
 from app.services.tracking_service import TrackingService
@@ -66,6 +67,12 @@ def get_athletes_service() -> AthletesService:
 
 def get_tactics_service() -> TacticsService:
     return TacticsService()
+
+
+def get_coach_service(
+    storage: Annotated[Storage, Depends(get_storage)],
+) -> CoachService:
+    return CoachService(storage)
 
 
 def require_demo_key(x_demo_key: Annotated[str | None, Header()] = None) -> None:
